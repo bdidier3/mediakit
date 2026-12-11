@@ -31,6 +31,8 @@ const BUILDERS = {
   stats: buildDropTower,
   partners: buildCastle,
   videos: buildCoaster,
+  offer: buildStudio,
+  facebook: buildCarousel,
   contact: buildKiosk
 };
 const ZONES = ZONE_LAYOUT.map((zone) => ({ ...zone, color: new THREE.Color(zone.color).getHex(), build: BUILDERS[zone.id] }));
@@ -225,6 +227,139 @@ function buildKiosk(group) {
   group.add(mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 16), mat(COLORS.skyDeep), { x: 2.4, y: 1.8, z: 1 }).rotateX(Math.PI / 2));
   return (time) => {
     flag.rotation.y = Math.sin(time * 3) * 0.3;
+  };
+}
+
+// Le Studio TikTok : un plateau de tournage avec un téléphone géant (format 9:16),
+// une caméra sur trépied et des cœurs qui s'envolent de l'écran.
+function phoneTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 456;
+  const ctx = canvas.getContext('2d');
+  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  gradient.addColorStop(0, '#1f6fa8');
+  gradient.addColorStop(1, '#13233a');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // Rails de grand huit stylisés sur l'écran.
+  ctx.strokeStyle = '#d7362b';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(-10, 340);
+  ctx.bezierCurveTo(60, 120, 120, 120, 150, 260);
+  ctx.bezierCurveTo(175, 360, 220, 300, 270, 200);
+  ctx.stroke();
+  // Bouton lecture.
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.beginPath();
+  ctx.moveTo(104, 190);
+  ctx.lineTo(104, 266);
+  ctx.lineTo(166, 228);
+  ctx.closePath();
+  ctx.fill();
+  // Colonne d'icônes à droite, comme dans l'application.
+  ['#ff4d6d', '#ffffff', '#ffc93c'].forEach((color, i) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(222, 300 + i * 44, 14, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(22, 396, 140, 12);
+  ctx.fillRect(22, 418, 96, 10);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function buildStudio(group) {
+  // Plateau et coulisses.
+  group.add(mesh(new THREE.BoxGeometry(5, 0.4, 3.6), mat(COLORS.night), { y: 0.2 }));
+  group.add(mesh(new THREE.BoxGeometry(5, 2.6, 0.4), mat(COLORS.white), { y: 1.5, z: -1.6 }));
+  group.add(mesh(new THREE.BoxGeometry(5.2, 0.3, 0.6), mat(COLORS.rail), { y: 2.9, z: -1.6 }));
+  // Téléphone géant.
+  const phone = new THREE.Group();
+  phone.position.set(0, 0.4, -0.6);
+  phone.add(mesh(new THREE.BoxGeometry(2.1, 3.8, 0.3), mat(0x0c1828), { y: 2.2 }));
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.86, 3.4),
+    new THREE.MeshBasicMaterial({ map: phoneTexture(), toneMapped: false })
+  );
+  screen.position.set(0, 2.2, 0.16);
+  phone.add(screen);
+  phone.add(mesh(new THREE.BoxGeometry(0.6, 0.08, 0.05), mat(0x2a3b52), { y: 3.95, z: 0.16, shadow: false }));
+  group.add(phone);
+  // Caméra sur trépied, tournée vers le téléphone.
+  const rig = new THREE.Group();
+  rig.position.set(1.7, 0.4, 1.2);
+  [[0.35, 0], [-0.2, 0.3], [-0.2, -0.3]].forEach(([x, z]) => {
+    const leg = mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 4), mat(COLORS.night), { x: x / 2, y: 0.7, z: z / 2 });
+    leg.rotation.set(z * 0.5, 0, -x * 0.5);
+    rig.add(leg);
+  });
+  rig.add(mesh(new THREE.BoxGeometry(0.7, 0.45, 0.45), mat(COLORS.ticket), { y: 1.6 }));
+  const lens = mesh(new THREE.CylinderGeometry(0.16, 0.2, 0.35, 10), mat(COLORS.night), { y: 1.6, z: -0.38 });
+  lens.rotation.x = Math.PI / 2;
+  rig.add(lens);
+  rig.rotation.y = 0.45;
+  group.add(rig);
+  // Projecteur.
+  group.add(mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 4), mat(COLORS.night), { x: -2, y: 1.7, z: 1 }));
+  const spot = mesh(new THREE.ConeGeometry(0.4, 0.6, 10), mat(COLORS.ticket, { emissive: 0x6b4a00 }), { x: -2, y: 3, z: 1 });
+  spot.rotation.set(-0.9, 0, -0.5);
+  group.add(spot);
+  // Cœurs qui montent de l'écran.
+  const heartMaterial = mat(0xff4d6d, { emissive: 0x5a0e1c });
+  const hearts = [0, 1, 2].map((i) => {
+    const heart = mesh(new THREE.OctahedronGeometry(0.22, 0), heartMaterial, { x: 0.6, y: 3, z: -0.3, shadow: false });
+    group.add(heart);
+    return { heart, offset: i / 3 };
+  });
+  return (time) => {
+    phone.rotation.y = Math.sin(time * 0.6) * 0.18;
+    hearts.forEach(({ heart, offset }) => {
+      const u = (time * 0.35 + offset) % 1;
+      heart.position.set(0.6 + Math.sin((u + offset) * 9) * 0.25, 2.6 + u * 3.2, -0.3);
+      heart.scale.setScalar(Math.max(0.001, Math.sin(u * Math.PI)));
+      heart.rotation.y = time * 2;
+    });
+  };
+}
+
+// Le Carrousel (Facebook) : chevaux de bois qui montent et descendent en tournant.
+function buildCarousel(group) {
+  const blue = 0x1877f2;
+  group.add(mesh(new THREE.CylinderGeometry(2.9, 3, 0.4, 24), mat(COLORS.white), { y: 0.2 }));
+  const turning = new THREE.Group();
+  group.add(turning);
+  turning.add(mesh(new THREE.CylinderGeometry(2.7, 2.7, 0.15, 24), mat(blue), { y: 0.47 }));
+  turning.add(mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.4, 10), mat(COLORS.ticket), { y: 2.2 }));
+  const roofMat = new THREE.MeshStandardMaterial({ map: stripeTexture('#1877f2', '#f7f9fb', 16), roughness: 0.8, flatShading: true });
+  turning.add(mesh(new THREE.CylinderGeometry(3.1, 3.1, 0.35, 24), mat(blue), { y: 3.9 }));
+  turning.add(mesh(new THREE.ConeGeometry(3.2, 1.6, 16), roofMat, { y: 4.85 }));
+  turning.add(mesh(new THREE.SphereGeometry(0.25, 8, 8), mat(COLORS.ticket), { y: 5.8 }));
+  const horseColors = [COLORS.white, COLORS.ticket, COLORS.sky, COLORS.white, COLORS.ticket, COLORS.sky];
+  const horses = horseColors.map((color, i) => {
+    const angle = (i / horseColors.length) * Math.PI * 2;
+    const x = Math.cos(angle) * 2;
+    const z = Math.sin(angle) * 2;
+    turning.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.4, 4), mat(COLORS.ticket), { x, y: 2.2, z, shadow: false }));
+    const horse = new THREE.Group();
+    horse.position.set(x, 1.5, z);
+    horse.rotation.y = -angle;
+    horse.add(mesh(new THREE.BoxGeometry(0.3, 0.38, 0.9), mat(color)));
+    horse.add(mesh(new THREE.BoxGeometry(0.22, 0.42, 0.26), mat(color), { y: 0.3, z: 0.42 }));
+    horse.add(mesh(new THREE.BoxGeometry(0.32, 0.06, 0.4), mat(COLORS.rail), { y: 0.2 }));
+    turning.add(horse);
+    return { horse, phase: i * 1.1 };
+  });
+  return (time) => {
+    turning.rotation.y = time * 0.5;
+    horses.forEach(({ horse, phase }) => {
+      horse.position.y = 1.5 + Math.sin(time * 2.4 + phase) * 0.25;
+    });
   };
 }
 

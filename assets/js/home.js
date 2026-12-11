@@ -4,7 +4,7 @@ import { loadStats, loadVideos, sumStats, videosForPark } from './stats.js';
 import { renderFlap, revealOnView } from './effects.js';
 import { initGame } from './game.js';
 import { currentTheme, initThemeToggle, onThemeChange } from './theme.js';
-import { escapeHtml, initPage, prefersReducedMotion } from './ui.js';
+import { ICONS, escapeHtml, initPage, prefersReducedMotion } from './ui.js';
 
 // Le plan 3D est la première chose vue : son module part avant tout le reste.
 const park3dModule = import('./park3d.js');
@@ -115,11 +115,63 @@ async function loadParkViews() {
   try {
     const videos = await loadVideos();
     PARKS.forEach((park) => viewsByPark.set(park.key, sumStats(videosForPark(videos, park)).views));
+    showOfferTotals(videos);
   } catch (error) {
     console.error('Stats indisponibles :', error);
     PARKS.forEach((park) => viewsByPark.set(park.key, 0));
   }
   renderReel();
+}
+
+/* ---------- Station 6 : le studio TikTok (offre pour les parcs) ---------- */
+
+// Trois vidéos de démonstration, une par parc visé (Efteling, Energylandia, Toverland).
+const DEMO_VIDEOS = [
+  { id: '7624181185027083542', park: 'efteling', label: 'offer.demo1' },
+  { id: '7690988025718902048', park: 'energylandia', label: 'offer.demo2' },
+  { id: '7573244495202995478', park: 'toverland', label: 'offer.demo3' }
+];
+const demoViews = new Map();
+
+function renderDemos() {
+  const list = document.getElementById('offer-demos');
+  if (!list) {
+    return;
+  }
+  list.innerHTML = DEMO_VIDEOS.map((demo) => {
+    const parkInfo = PARKS.find((item) => item.key === demo.park);
+    const views = demoViews.has(demo.id)
+      ? `<p class="offer-demo-views"><strong>${escapeHtml(formatCompact(demoViews.get(demo.id)))}</strong> ${escapeHtml(t('offer.viewsUnit'))}</p>`
+      : '';
+    return `
+      <li><a class="offer-demo" href="https://www.tiktok.com/@clip2ep.fan/video/${demo.id}" target="_blank" rel="noopener noreferrer">
+        <span class="offer-demo-thumb">
+          <img src="thumbs/tiktok/${demo.id}.webp" alt="" width="240" height="427" loading="lazy" decoding="async">
+          <span class="offer-demo-play">${ICONS.tiktok}</span>
+        </span>
+        <span class="offer-demo-info">
+          <img class="offer-demo-logo" src="${escapeHtml(parkInfo?.logo || '')}" alt="" loading="lazy" decoding="async">
+          <strong>${escapeHtml(parkInfo?.name || demo.park)}</strong>
+          <span>${escapeHtml(t(demo.label))}</span>
+          ${views}
+          <small>${escapeHtml(t('offer.watch'))} ↗</small>
+        </span>
+      </a></li>`;
+  }).join('');
+}
+
+function showOfferTotals(videos) {
+  const total = videos.reduce((sum, video) => sum + video.views, 0);
+  if (total) {
+    document.querySelectorAll('[data-offer-total]').forEach((node) => { node.textContent = formatCompact(total); });
+  }
+  DEMO_VIDEOS.forEach((demo) => {
+    const video = videos.find((item) => item.platform === 'tiktok' && item.id === demo.id);
+    if (video) {
+      demoViews.set(demo.id, video.views);
+    }
+  });
+  renderDemos();
 }
 
 /* ---------- Station 2 : tableau des temps d'attente ---------- */
@@ -253,6 +305,7 @@ function initPovVideo() {
 renderStamps('partner-logos', PARTNER_LOGOS, 'park.stampPartner');
 renderStamps('filmed-logos', FILMED_LOGOS, 'park.stampVisited');
 onLanguageChange(renderReel);
+onLanguageChange(renderDemos);
 initPage({ mapBase: '' });
 initReelControls();
 initBoards();

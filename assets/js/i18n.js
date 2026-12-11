@@ -1,5 +1,7 @@
 // Toutes les traductions du site (accueil + page parc) et la logique de langue.
 
+import { OFFER_TRANSLATIONS } from './i18n-offer.js';
+
 export const LANGUAGES = {
   fr: { label: 'Français', flag: 'fr', locale: 'fr-FR' },
   en: { label: 'English', flag: 'gb', locale: 'en-US' },
@@ -1363,6 +1365,24 @@ export const translations = {
     }
   }
 };
+
+// Textes de la station « Mon offre », rangés à part : fusionnés ici, clé par clé.
+function mergeDeep(target, source) {
+  Object.entries(source).forEach(([key, value]) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      target[key] = mergeDeep(target[key] && typeof target[key] === 'object' ? target[key] : {}, value);
+    } else {
+      target[key] = value;
+    }
+  });
+  return target;
+}
+
+Object.entries(OFFER_TRANSLATIONS).forEach(([lang, strings]) => {
+  if (translations[lang]) {
+    mergeDeep(translations[lang], strings);
+  }
+});
 
 let current = DEFAULT_LANGUAGE;
 const listeners = new Set();

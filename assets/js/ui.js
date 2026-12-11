@@ -3,13 +3,14 @@
 import { LANGUAGES, currentLanguage, detectLanguage, onLanguageChange, setLanguage, t } from './i18n.js';
 import { ISLAND_RADIUS, LAKE_RADIUS, RING, ZONE_LAYOUT } from './park-layout.js';
 
-// Les six stations du parc, dans l'ordre de la visite (sections de l'accueil).
+// Les stations du parc, dans l'ordre de la visite (sections de l'accueil).
 export const STATIONS = [
   { id: 'top', label: 'nav.home' },
   { id: 'about', label: 'nav.about' },
   { id: 'stats', label: 'nav.stats' },
   { id: 'partners', label: 'nav.partners' },
   { id: 'videos', label: 'nav.videos' },
+  { id: 'offer', label: 'nav.offer' },
   { id: 'contact', label: 'nav.contact' }
 ];
 
@@ -18,6 +19,7 @@ const pageOptions = { mapBase: '', mapHere: null };
 export const ICONS = {
   tiktok: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82a4.83 4.83 0 0 0 2.82 1v3.05a7.8 7.8 0 0 1-2.8-.54v5.86a6.12 6.12 0 1 1-6.13-6.12c.23 0 .46.01.68.04v3.12a3.04 3.04 0 1 0 2.37 2.96V2.5h3.06c.02 1.14.46 2.2 1.2 3.32z"/></svg>',
   youtube: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.8 8.06a2.9 2.9 0 0 0-2.03-2.04C17.98 5.5 12 5.5 12 5.5s-5.98 0-7.77.52A2.9 2.9 0 0 0 2.2 8.06C1.7 9.86 1.7 12 1.7 12s0 2.14.5 3.94a2.9 2.9 0 0 0 2.03 2.04c1.79.52 7.77.52 7.77.52s5.98 0 7.77-.52a2.9 2.9 0 0 0 2.03-2.04c.5-1.8.5-3.94.5-3.94s0-2.14-.5-3.94zM10.1 15.3V8.7L15.8 12l-5.7 3.3z"/></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21.5v-8.2h2.8l.42-3.2H13.5V8.05c0-.93.26-1.56 1.6-1.56h1.7V3.62A22.6 22.6 0 0 0 14.3 3.5c-2.46 0-4.15 1.5-4.15 4.26v2.36H7.37v3.2h2.78v8.18z"/></svg>',
   play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'
 };
 

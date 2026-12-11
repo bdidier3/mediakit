@@ -1,6 +1,6 @@
 // Mode jeu : tout se passe sur le plan 3D. Entrer dans une attraction zoome
 // dessus et ouvre son panneau (le contenu de la section correspondante).
-// L'Entrée (TikTok) et la Boutique (YouTube) demandent avant de quitter le parc.
+// L'Entrée (TikTok), la Boutique (YouTube) et le Carrousel (Facebook) demandent avant de quitter le parc.
 // L'adresse suit l'attraction ouverte (#about, #stats…) : liens directs et
 // bouton « précédent » du navigateur fonctionnent.
 
@@ -174,6 +174,7 @@ export function initGame(getPark) {
     section.textContent = parkName || (zone.link ? zone.link.label : t(`nav.${current}`));
     station.innerHTML = zone.link ? ICONS[zone.link.icon] : String(zone.station);
     station.classList.toggle('is-tiktok', zone.link?.icon === 'tiktok');
+    station.classList.toggle('is-facebook', zone.link?.icon === 'facebook');
   };
 
   // Remplit le panneau avec le contenu de l'attraction (ou la fiche d'un parc).
