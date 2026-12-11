@@ -115,6 +115,8 @@ function initLanguagePicker() {
   const syncButton = (lang) => {
     flag.src = `img/flags/${LANGUAGES[lang].flag}.svg`;
     code.textContent = lang.toUpperCase();
+    // Le nom accessible reprend le texte visible (« FR »), comme le demandent les audits d'accessibilité.
+    button.setAttribute('aria-label', `${lang.toUpperCase()} · ${t('nav.language')}`);
     menu.querySelectorAll('button').forEach((option) => {
       option.setAttribute('aria-current', String(option.dataset.lang === lang));
     });

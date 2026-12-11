@@ -98,7 +98,7 @@ export function createParkView(root) {
       </div>
       <div class="park-map-frame">
         <iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
-        <a target="_blank" rel="noopener noreferrer" data-i18n="videos.mapCta">Voir sur Google Maps</a>
+        <a href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer" data-i18n="videos.mapCta">Voir sur Google Maps</a>
       </div>
     </header>
     <div class="park-view-content"></div>`;

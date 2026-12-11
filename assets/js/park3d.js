@@ -3,7 +3,7 @@
 // au compte TikTok, la boutique à la chaîne YouTube.
 // Three.js est chargé à la demande ; en cas d'échec, home.js affiche le plan 2D.
 
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import * as THREE from '../vendor/three.module.min.js';
 import { t } from './i18n.js';
 import { ICONS, prefersReducedMotion } from './ui.js';
 import { ISLAND_RADIUS, LAKE_RADIUS, RING, ZONE_LAYOUT } from './park-layout.js';

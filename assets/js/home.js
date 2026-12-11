@@ -1,4 +1,5 @@
-import { formatCompact, onLanguageChange, t, translateDom } from './i18n.js';
+import { currentLanguage, formatCompact, onLanguageChange, t, translateDom } from './i18n.js';
+import { VIDEO_FORMATS } from './i18n-offer.js';
 import { FILMED_LOGOS, PARKS, PARTNER_LOGOS } from './parks.js';
 import { loadStats, loadVideos, sumStats, videosForPark } from './stats.js';
 import { renderFlap, revealOnView } from './effects.js';
@@ -6,8 +7,33 @@ import { initGame } from './game.js';
 import { currentTheme, initThemeToggle, onThemeChange } from './theme.js';
 import { ICONS, escapeHtml, initPage, prefersReducedMotion } from './ui.js';
 
+// Le plan 3D demande une vraie carte graphique. Sans accélération (WebGL logiciel :
+// vieux PC, machines virtuelles, robots d'analyse comme PageSpeed), chaque image
+// bloquerait le navigateur : on affiche alors directement le plan 2D, et Three.js
+// (700 Ko) n'est même pas téléchargé.
+function canRender3d() {
+  // ?3d dans l'adresse force la 3D (tests, captures d'écran).
+  if (new URLSearchParams(window.location.search).has('3d')) {
+    return true;
+  }
+  try {
+    const canvas = document.createElement('canvas');
+    const options = { failIfMajorPerformanceCaveat: true };
+    const gl = canvas.getContext('webgl2', options) || canvas.getContext('webgl', options);
+    if (!gl) {
+      return false;
+    }
+    const info = gl.getExtension('WEBGL_debug_renderer_info');
+    const gpu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu);
+  } catch {
+    return false;
+  }
+}
+
 // Le plan 3D est la première chose vue : son module part avant tout le reste.
-const park3dModule = import('./park3d.js');
+const park3dModule = canRender3d() ? import('./park3d.js') : null;
 
 const viewsByPark = new Map();
 
@@ -25,7 +51,7 @@ function renderStamps(containerId, logos, labelKey) {
     .map((park, index) => `
       <li><a class="stamp" href="${escapeHtml(park.url)}" target="_blank" rel="noopener noreferrer"
              style="--r:${tilt(index)}deg;--i:${index}">
-        <img class="stamp-flag" src="img/flags/${escapeHtml(park.country)}.svg" alt="" width="24" height="16">
+        <img class="stamp-flag" src="img/flags/${escapeHtml(park.country)}.svg" alt="" width="24" height="16" loading="lazy" decoding="async">
         <img src="${escapeHtml(park.logo)}" alt="${escapeHtml(park.name)}" loading="lazy" decoding="async">
         <span data-i18n="${labelKey}"></span>
       </a></li>`)
@@ -125,39 +151,37 @@ async function loadParkViews() {
 
 /* ---------- Station 6 : le studio TikTok (offre pour les parcs) ---------- */
 
-// Trois vidéos de démonstration, une par parc visé (Efteling, Energylandia, Toverland).
-const DEMO_VIDEOS = [
-  { id: '7624181185027083542', park: 'efteling', label: 'offer.demo1' },
-  { id: '7690988025718902048', park: 'energylandia', label: 'offer.demo2' },
-  { id: '7573244495202995478', park: 'toverland', label: 'offer.demo3' }
-];
-const demoViews = new Map();
+// Les 12 formats de vidéos, chacun illustré par une vraie vidéo (vignette du site).
+const formatViews = new Map();
 
-function renderDemos() {
-  const list = document.getElementById('offer-demos');
+function renderFormats() {
+  const list = document.getElementById('offer-formats');
   if (!list) {
     return;
   }
-  list.innerHTML = DEMO_VIDEOS.map((demo) => {
-    const parkInfo = PARKS.find((item) => item.key === demo.park);
-    const views = demoViews.has(demo.id)
-      ? `<p class="offer-demo-views"><strong>${escapeHtml(formatCompact(demoViews.get(demo.id)))}</strong> ${escapeHtml(t('offer.viewsUnit'))}</p>`
+  list.innerHTML = VIDEO_FORMATS.map(({ key, id }) => {
+    const views = formatViews.has(id)
+      ? `<span class="offer-format-views">${ICONS.play}${escapeHtml(formatCompact(formatViews.get(id)))}</span>`
       : '';
     return `
-      <li><a class="offer-demo" href="https://www.tiktok.com/@clip2ep.fan/video/${demo.id}" target="_blank" rel="noopener noreferrer">
-        <span class="offer-demo-thumb">
-          <img src="thumbs/tiktok/${demo.id}.webp" alt="" width="240" height="427" loading="lazy" decoding="async">
-          <span class="offer-demo-play">${ICONS.tiktok}</span>
-        </span>
-        <span class="offer-demo-info">
-          <img class="offer-demo-logo" src="${escapeHtml(parkInfo?.logo || '')}" alt="" loading="lazy" decoding="async">
-          <strong>${escapeHtml(parkInfo?.name || demo.park)}</strong>
-          <span>${escapeHtml(t(demo.label))}</span>
+      <li><a class="offer-format" href="https://www.tiktok.com/@clip2ep.fan/video/${id}" target="_blank" rel="noopener noreferrer">
+        <span class="offer-format-thumb">
+          <img src="thumbs/tiktok/${id}.webp" alt="" width="240" height="427" loading="lazy" decoding="async">
           ${views}
-          <small>${escapeHtml(t('offer.watch'))} ↗</small>
         </span>
+        <strong>${escapeHtml(t(`offer.f.${key}.t`))}</strong>
+        <span>${escapeHtml(t(`offer.f.${key}.d`))}</span>
       </a></li>`;
   }).join('');
+}
+
+// Lien du dossier PDF : la version dans la langue du visiteur.
+function updateDossierLinks() {
+  const file = t('offer.pdfFile');
+  document.querySelectorAll('[data-dossier-link]').forEach((link) => {
+    link.href = `dossier/${file}`;
+    link.hreflang = currentLanguage();
+  });
 }
 
 function showOfferTotals(videos) {
@@ -165,13 +189,13 @@ function showOfferTotals(videos) {
   if (total) {
     document.querySelectorAll('[data-offer-total]').forEach((node) => { node.textContent = formatCompact(total); });
   }
-  DEMO_VIDEOS.forEach((demo) => {
-    const video = videos.find((item) => item.platform === 'tiktok' && item.id === demo.id);
+  VIDEO_FORMATS.forEach(({ id }) => {
+    const video = videos.find((item) => item.platform === 'tiktok' && item.id === id);
     if (video) {
-      demoViews.set(demo.id, video.views);
+      formatViews.set(id, video.views);
     }
   });
-  renderDemos();
+  renderFormats();
 }
 
 /* ---------- Station 2 : tableau des temps d'attente ---------- */
@@ -270,6 +294,9 @@ async function initParkMap() {
     return;
   }
   try {
+    if (!park3dModule) {
+      throw new Error('pas d\'accélération graphique');
+    }
     const { initPark3d } = await park3dModule;
     // Entrer dans une attraction = changer l'adresse (#about…) ; le jeu ouvre le panneau.
     park = await initPark3d(root, { onSelect: (id) => { window.location.hash = id; }, theme: currentTheme() });
@@ -290,11 +317,15 @@ function initPovVideo() {
     return;
   }
   if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    video.poster = video.dataset.poster || '';
     video.controls = true;
     return;
   }
   new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
+      if (!video.poster && video.dataset.poster) {
+        video.poster = video.dataset.poster;
+      }
       video.play().catch(() => {});
     } else {
       video.pause();
@@ -305,7 +336,8 @@ function initPovVideo() {
 renderStamps('partner-logos', PARTNER_LOGOS, 'park.stampPartner');
 renderStamps('filmed-logos', FILMED_LOGOS, 'park.stampVisited');
 onLanguageChange(renderReel);
-onLanguageChange(renderDemos);
+onLanguageChange(renderFormats);
+onLanguageChange(updateDossierLinks);
 initPage({ mapBase: '' });
 initReelControls();
 initBoards();

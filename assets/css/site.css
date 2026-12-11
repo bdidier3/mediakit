@@ -1,6 +1,61 @@
 /* Clip2EP — feuille de style unique (accueil + page parc)
    Trois motifs reviennent partout : le rail, le panneau de signalétique, le billet. */
 
+/* Polices auto-hébergées (Google Fonts, licence SIL Open Font License 1.1) :
+   pas de serveur tiers à contacter, et préchargement possible depuis index.html. */
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url(../fonts/archivo-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Archivo';
+  font-style: normal;
+  font-weight: 400 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url(../fonts/archivo-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/bungee-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Bungee';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../fonts/bungee-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 500 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/fredoka-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Fredoka';
+  font-style: normal;
+  font-weight: 500 700;
+  font-stretch: 100%;
+  font-display: swap;
+  src: url(../fonts/fredoka-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --night: #13233a;
   --night-deep: #0c1828;
@@ -4310,101 +4365,83 @@ html[lang="ar"] :is(p, h1, h2, h3, h4, figcaption, dd, dt) {
   font-family: var(--font-fun);
 }
 
-.offer-demos {
+.offer-formats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   list-style: none;
   padding: 0;
 }
 
-.offer-demo {
+.offer-format {
   display: flex;
   flex-direction: column;
+  gap: 3px;
   height: 100%;
-  border-radius: 14px;
+  padding-bottom: 10px;
+  border-radius: 12px;
   background: #1b2e4b;
   box-shadow: 0 0 0 2px #2b4466, 0 4px 0 #07111d;
-  color: var(--white);
+  color: var(--sky);
+  font-size: 0.78rem;
+  line-height: 1.35;
   text-decoration: none;
   overflow: hidden;
   transition: transform 0.25s var(--ease-back), box-shadow 0.2s ease;
 }
 
-.offer-demo:hover,
-.offer-demo:focus-visible {
+.offer-format:hover,
+.offer-format:focus-visible {
   transform: translateY(-3px);
   box-shadow: 0 0 0 2px var(--ticket), 0 7px 0 #07111d;
 }
 
-.offer-demo-thumb {
+.offer-format-thumb {
   position: relative;
   display: block;
   aspect-ratio: 9 / 13;
+  margin-bottom: 6px;
   background: var(--night-deep);
   overflow: hidden;
 }
 
-.offer-demo-thumb img {
+.offer-format-thumb img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.offer-demo-play {
+.offer-format-views {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: #000;
-  color: var(--white);
-}
-
-.offer-demo-play svg {
-  width: 18px;
-  height: 18px;
-}
-
-.offer-demo-info {
-  display: grid;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
   gap: 2px;
-  padding: 10px 12px 12px;
-  font-size: 0.82rem;
-  color: var(--sky);
-}
-
-.offer-demo-logo {
-  height: 26px;
-  width: auto;
-  max-width: 90px;
-  margin-bottom: 4px;
-  padding: 3px 6px;
-  border-radius: 6px;
-  background: #f4efe2;
-  object-fit: contain;
-}
-
-.offer-demo-info strong {
-  font-family: var(--font-sign);
-  font-weight: 400;
-  font-size: 0.95rem;
+  padding: 2px 7px 2px 4px;
+  border-radius: 8px;
+  background: rgba(12, 24, 40, 0.85);
   color: var(--white);
-}
-
-.offer-demo-views strong {
   font-family: var(--font-fun);
-  font-size: 1rem;
-  color: var(--ticket);
+  font-weight: 600;
+  font-size: 0.78rem;
 }
 
-.offer-demo-info small {
-  margin-top: 4px;
+.offer-format-views svg {
+  width: 14px;
+  height: 14px;
+}
+
+.offer-format strong,
+.offer-format > span:last-child {
+  padding: 0 10px;
+}
+
+.offer-format strong {
+  font-family: var(--font-fun);
+  font-weight: 700;
+  font-size: 0.92rem;
   color: var(--ticket);
-  font-weight: 600;
 }
 
 .offer-formulas {
@@ -4467,9 +4504,7 @@ html[lang="ar"] :is(p, h1, h2, h3, h4, figcaption, dd, dt) {
     grid-template-columns: 1fr;
   }
 
-  .offer-demos {
-    grid-template-columns: repeat(3, minmax(150px, 1fr));
-    overflow-x: auto;
-    padding-bottom: 6px;
+  .offer-formats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
