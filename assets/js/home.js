@@ -7,33 +7,9 @@ import { initGame } from './game.js';
 import { currentTheme, initThemeToggle, onThemeChange } from './theme.js';
 import { ICONS, escapeHtml, initPage, prefersReducedMotion } from './ui.js';
 
-// Le plan 3D demande une vraie carte graphique. Sans accélération (WebGL logiciel :
-// vieux PC, machines virtuelles, robots d'analyse comme PageSpeed), chaque image
-// bloquerait le navigateur : on affiche alors directement le plan 2D, et Three.js
-// (700 Ko) n'est même pas téléchargé.
-function canRender3d() {
-  // ?3d dans l'adresse force la 3D (tests, captures d'écran).
-  if (new URLSearchParams(window.location.search).has('3d')) {
-    return true;
-  }
-  try {
-    const canvas = document.createElement('canvas');
-    const options = { failIfMajorPerformanceCaveat: true };
-    const gl = canvas.getContext('webgl2', options) || canvas.getContext('webgl', options);
-    if (!gl) {
-      return false;
-    }
-    const info = gl.getExtension('WEBGL_debug_renderer_info');
-    const gpu = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(gpu);
-  } catch {
-    return false;
-  }
-}
-
 // Le plan 3D est la première chose vue : son module part avant tout le reste.
-const park3dModule = canRender3d() ? import('./park3d.js') : null;
+// Le plan 2D ne sert plus que de secours si le navigateur n'a pas du tout WebGL.
+const park3dModule = import('./park3d.js');
 
 const viewsByPark = new Map();
 
@@ -294,9 +270,6 @@ async function initParkMap() {
     return;
   }
   try {
-    if (!park3dModule) {
-      throw new Error('pas d\'accélération graphique');
-    }
     const { initPark3d } = await park3dModule;
     // Entrer dans une attraction = changer l'adresse (#about…) ; le jeu ouvre le panneau.
     park = await initPark3d(root, { onSelect: (id) => { window.location.hash = id; }, theme: currentTheme() });
