@@ -13,12 +13,13 @@
   <link rel="apple-touch-icon" href="img/ico/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/bungee-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/fredoka-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="modulepreload" href="assets/js/home.js">
-  <link rel="modulepreload" href="assets/js/i18n.js">
-  <link rel="modulepreload" href="assets/js/i18n-offer.js">
-  <link rel="modulepreload" href="assets/js/park3d.js">
-  <link rel="modulepreload" href="assets/vendor/three.module.min.js">
-  <link rel="stylesheet" href="assets/css/site.css">
+  <!-- build:head (lignes écrites par « npm run build », ne pas modifier à la main) -->
+  <script>window.i18nVersion = '9a15b6b5';</script>
+  <link rel="modulepreload" href="assets/dist/park3d-ZCT6OKKU.js">
+  <link rel="modulepreload" href="assets/dist/chunk-5HZSJYHY.js">
+  <link rel="stylesheet" href="assets/dist/site-VS6HCNNB.css">
+  <script type="module" src="assets/dist/home-VABOAT5Y.js"></script>
+  <!-- /build:head -->
   <!-- Thème posé avant l'affichage : nuit à la première visite, puis le dernier choix. -->
   <script>
     try {
@@ -27,7 +28,22 @@
       document.documentElement.dataset.theme = 'night';
     }
   </script>
-  <script type="module" src="assets/js/home.js"></script>
+  <!-- Textes de la langue du visiteur : demandés tout de suite (mêmes règles que detectLanguage). -->
+  <script>
+    (function () {
+      var known = ['fr', 'en', 'es', 'de', 'nl', 'pl', 'it', 'sv', 'ar', 'zh', 'ja'];
+      var lang = null;
+      try { lang = localStorage.getItem('siteLanguage'); } catch (error) { /* stockage indisponible */ }
+      if (known.indexOf(lang) < 0) { lang = (navigator.language || '').slice(0, 2).toLowerCase(); }
+      if (known.indexOf(lang) < 0) { lang = 'en'; }
+      var link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'fetch';
+      link.crossOrigin = 'anonymous';
+      link.href = 'assets/dist/i18n/' + lang + '.json?v=' + window.i18nVersion;
+      document.head.append(link);
+    })();
+  </script>
 </head>
 <body data-page="home" class="page-game">
   <a class="skip-link" href="#park3d-labels" data-i18n="common.skip">Aller au contenu</a>

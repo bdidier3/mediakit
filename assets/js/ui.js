@@ -103,11 +103,23 @@ function initLanguagePicker() {
   menu.innerHTML = Object.entries(LANGUAGES)
     .map(([lang, meta]) => `
       <li><button type="button" data-lang="${lang}" lang="${lang}">
-        <img class="flag" src="img/flags/${meta.flag}.svg" alt="" width="20" height="14">${meta.label}
+        <img class="flag" data-src="img/flags/${meta.flag}.svg" alt="" width="20" height="14">${meta.label}
       </button></li>`)
     .join('');
 
+  // Les drapeaux du menu se chargent quand on s'approche du bouton, juste avant l'ouverture.
+  const loadFlags = () => {
+    menu.querySelectorAll('img[data-src]').forEach((img) => {
+      img.src = img.dataset.src;
+      img.removeAttribute('data-src');
+    });
+  };
+  ['pointerenter', 'pointerdown', 'focus'].forEach((type) => button.addEventListener(type, loadFlags, { once: true }));
+
   const setOpen = (open) => {
+    if (open) {
+      loadFlags();
+    }
     menu.classList.toggle('is-open', open);
     button.setAttribute('aria-expanded', String(open));
   };

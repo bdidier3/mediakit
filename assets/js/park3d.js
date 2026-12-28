@@ -3,7 +3,8 @@
 // au compte TikTok, la boutique à la chaîne YouTube.
 // Three.js est chargé à la demande ; en cas d'échec, home.js affiche le plan 2D.
 
-import * as THREE from '../vendor/three.module.min.js';
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { t } from './i18n.js';
 import { ICONS, prefersReducedMotion } from './ui.js';
 import { ISLAND_RADIUS, LAKE_RADIUS, RING, ZONE_LAYOUT } from './park-layout.js';
@@ -52,6 +53,79 @@ function mesh(geometry, material, { x = 0, y = 0, z = 0, shadow = true } = {}) {
   m.castShadow = shadow;
   m.receiveShadow = true;
   return m;
+}
+
+// Pièce qui bouge seule : elle garde son propre objet, `mergeStatic` ne la fusionne pas.
+function moving(object) {
+  object.userData.moving = true;
+  return object;
+}
+
+// Pièce dont une face en recouvre exactement une autre : fusionnée, elle scintillerait.
+function apart(object) {
+  object.userData.apart = true;
+  return object;
+}
+
+// Les matériaux simples de `mat()` ne diffèrent que par leur couleur : une fois
+// fusionnés, la couleur passe dans les sommets et un seul matériau suffit.
+const paintedMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, flatShading: true });
+
+// Réunit les pièces immobiles de `root` en quelques maillages : même image,
+// beaucoup moins d'ordres de dessin. Chaque partie mobile est traitée à part.
+function mergeStatic(root) {
+  const plainMaterials = new Set([...materialCache].filter(([key]) => key.endsWith('-{}')).map(([, material]) => material));
+  const batches = new Map();
+  const parts = [];
+  const visit = (object, matrix) => {
+    object.children.forEach((child) => {
+      if (child.userData.moving) {
+        parts.push(child);
+        return;
+      }
+      child.updateMatrix();
+      const local = new THREE.Matrix4().multiplyMatrices(matrix, child.matrix);
+      if (child.isMesh && !child.isInstancedMesh && !Array.isArray(child.material) && !child.userData.apart) {
+        const plain = plainMaterials.has(child.material);
+        const material = plain ? paintedMaterial : child.material;
+        const key = `${material.uuid}-${child.castShadow}-${child.receiveShadow}`;
+        if (!batches.has(key)) {
+          batches.set(key, { material, items: [] });
+        }
+        batches.get(key).items.push({ child, local, plain });
+      }
+      visit(child, local);
+    });
+  };
+  visit(root, new THREE.Matrix4());
+
+  batches.forEach(({ material, items }) => {
+    if (items.length < 2) {
+      return;
+    }
+    const geometries = items.map(({ child, local, plain }) => {
+      const geometry = child.geometry.clone().applyMatrix4(local);
+      if (plain) {
+        const { count } = geometry.attributes.position;
+        const colors = new Float32Array(count * 3);
+        for (let i = 0; i < count; i += 1) {
+          child.material.color.toArray(colors, i * 3);
+        }
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      }
+      return geometry;
+    });
+    const merged = new THREE.Mesh(mergeGeometries(geometries), material);
+    merged.castShadow = items[0].child.castShadow;
+    merged.receiveShadow = items[0].child.receiveShadow;
+    items.forEach(({ child }) => {
+      child.removeFromParent();
+      child.geometry.dispose();
+    });
+    geometries.forEach((geometry) => geometry.dispose());
+    root.add(merged);
+  });
+  parts.forEach(mergeStatic);
 }
 
 // Texture de rayures (toit de kiosque) ou de texte (enseigne), dessinée en canvas.
@@ -108,7 +182,7 @@ function buildDropTower(group) {
   group.add(mesh(new THREE.SphereGeometry(0.22, 8, 8), mat(COLORS.ticket, { emissive: COLORS.ticket, emissiveIntensity: 0.6 }), { y: 13.4 }));
   const ring = mesh(new THREE.TorusGeometry(0.85, 0.28, 8, 20), mat(COLORS.ticket), { y: 3 });
   ring.rotation.x = Math.PI / 2;
-  group.add(ring);
+  group.add(moving(ring));
   return (time) => {
     // Montée lente, chute rapide.
     const cycle = (time * 0.25) % 1;
@@ -128,7 +202,7 @@ function buildFerrisWheel(group) {
   });
   group.add(mesh(new THREE.BoxGeometry(5, 0.4, 2.6), mat(COLORS.stone), { y: 0.2 }));
 
-  const wheel = new THREE.Group();
+  const wheel = moving(new THREE.Group());
   wheel.position.y = 6;
   group.add(wheel);
   [-0.55, 0.55].forEach((z) => {
@@ -147,7 +221,7 @@ function buildFerrisWheel(group) {
     spoke.position.set(Math.cos(angle) * 2.1, Math.sin(angle) * 2.1, 0);
     spoke.rotation.z = angle - Math.PI / 2;
     wheel.add(spoke);
-    const gondola = new THREE.Group();
+    const gondola = moving(new THREE.Group());
     gondola.position.set(Math.cos(angle) * 4.2, Math.sin(angle) * 4.2, 0);
     const cabin = mesh(new THREE.CylinderGeometry(0.45, 0.38, 0.6, 8), mat(i % 2 ? COLORS.sky : COLORS.ticket), { y: -0.55 });
     const roof = mesh(new THREE.ConeGeometry(0.5, 0.3, 8), mat(COLORS.rail), { y: -0.1 });
@@ -194,7 +268,7 @@ function buildCoaster(group) {
   group.add(mesh(new THREE.BoxGeometry(3, 0.25, 2), mat(COLORS.rail), { x: -5.4, y: 1.35, z: 0 }));
 
   const cars = [0, 1, 2].map((i) => {
-    const car = new THREE.Group();
+    const car = moving(new THREE.Group());
     car.add(mesh(new THREE.BoxGeometry(0.9, 0.45, 0.62), mat(i === 0 ? COLORS.sky : COLORS.ticket), { y: 0.32 }));
     car.add(mesh(new THREE.SphereGeometry(0.15, 6, 6), mat(COLORS.night), { y: 0.68, x: -0.1 }));
     group.add(car);
@@ -215,12 +289,12 @@ function buildCoaster(group) {
 }
 
 function buildKiosk(group) {
-  group.add(mesh(new THREE.CylinderGeometry(1.7, 1.8, 1.8, 16), mat(COLORS.white), { y: 0.9 }));
-  group.add(mesh(new THREE.CylinderGeometry(1.72, 1.72, 0.5, 16), mat(COLORS.night), { y: 1.55 }));
+  group.add(apart(mesh(new THREE.CylinderGeometry(1.7, 1.8, 1.8, 16), mat(COLORS.white), { y: 0.9 })));
+  group.add(apart(mesh(new THREE.CylinderGeometry(1.72, 1.72, 0.5, 16), mat(COLORS.night), { y: 1.55 })));
   const roofMat = new THREE.MeshStandardMaterial({ map: stripeTexture('#d7362b', '#f7f9fb', 16), roughness: 0.8, flatShading: true });
   group.add(mesh(new THREE.ConeGeometry(2.6, 1.8, 16), roofMat, { y: 2.9 }));
   group.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.2, 4), mat(COLORS.night), { y: 4.2, shadow: false }));
-  const flag = mesh(new THREE.BoxGeometry(0.7, 0.4, 0.03), mat(COLORS.ticket), { x: 0.35, y: 4.6, shadow: false });
+  const flag = moving(mesh(new THREE.BoxGeometry(0.7, 0.4, 0.03), mat(COLORS.ticket), { x: 0.35, y: 4.6, shadow: false }));
   group.add(flag);
   // Petit panneau « i ».
   group.add(mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 4), mat(COLORS.night), { x: 2.4, y: 0.8, z: 1 }));
@@ -276,11 +350,11 @@ function phoneTexture() {
 
 function buildStudio(group) {
   // Plateau et coulisses.
-  group.add(mesh(new THREE.BoxGeometry(5, 0.4, 3.6), mat(COLORS.night), { y: 0.2 }));
-  group.add(mesh(new THREE.BoxGeometry(5, 2.6, 0.4), mat(COLORS.white), { y: 1.5, z: -1.6 }));
+  group.add(apart(mesh(new THREE.BoxGeometry(5, 0.4, 3.6), mat(COLORS.night), { y: 0.2 })));
+  group.add(apart(mesh(new THREE.BoxGeometry(5, 2.6, 0.4), mat(COLORS.white), { y: 1.5, z: -1.6 })));
   group.add(mesh(new THREE.BoxGeometry(5.2, 0.3, 0.6), mat(COLORS.rail), { y: 2.9, z: -1.6 }));
   // Téléphone géant.
-  const phone = new THREE.Group();
+  const phone = moving(new THREE.Group());
   phone.position.set(0, 0.4, -0.6);
   phone.add(mesh(new THREE.BoxGeometry(2.1, 3.8, 0.3), mat(0x0c1828), { y: 2.2 }));
   const screen = new THREE.Mesh(
@@ -313,7 +387,7 @@ function buildStudio(group) {
   // Cœurs qui montent de l'écran.
   const heartMaterial = mat(0xff4d6d, { emissive: 0x5a0e1c });
   const hearts = [0, 1, 2].map((i) => {
-    const heart = mesh(new THREE.OctahedronGeometry(0.22, 0), heartMaterial, { x: 0.6, y: 3, z: -0.3, shadow: false });
+    const heart = moving(mesh(new THREE.OctahedronGeometry(0.22, 0), heartMaterial, { x: 0.6, y: 3, z: -0.3, shadow: false }));
     group.add(heart);
     return { heart, offset: i / 3 };
   });
@@ -332,7 +406,7 @@ function buildStudio(group) {
 function buildCarousel(group) {
   const blue = 0x1877f2;
   group.add(mesh(new THREE.CylinderGeometry(2.9, 3, 0.4, 24), mat(COLORS.white), { y: 0.2 }));
-  const turning = new THREE.Group();
+  const turning = moving(new THREE.Group());
   group.add(turning);
   turning.add(mesh(new THREE.CylinderGeometry(2.7, 2.7, 0.15, 24), mat(blue), { y: 0.47 }));
   turning.add(mesh(new THREE.CylinderGeometry(0.35, 0.35, 3.4, 10), mat(COLORS.ticket), { y: 2.2 }));
@@ -346,7 +420,7 @@ function buildCarousel(group) {
     const x = Math.cos(angle) * 2;
     const z = Math.sin(angle) * 2;
     turning.add(mesh(new THREE.CylinderGeometry(0.04, 0.04, 3.4, 4), mat(COLORS.ticket), { x, y: 2.2, z, shadow: false }));
-    const horse = new THREE.Group();
+    const horse = moving(new THREE.Group());
     horse.position.set(x, 1.5, z);
     horse.rotation.y = -angle;
     horse.add(mesh(new THREE.BoxGeometry(0.3, 0.38, 0.9), mat(color)));
@@ -391,7 +465,7 @@ function buildGround(scene) {
   lake.rotation.x = -Math.PI / 2;
   scene.add(lake);
   scene.add(mesh(new THREE.CylinderGeometry(1.2, 1.4, 0.5, 16), mat(COLORS.stone), { y: 0.25 }));
-  const jet = mesh(new THREE.ConeGeometry(0.5, 2.4, 10), mat(COLORS.white, { transparent: true, opacity: 0.75 }), { y: 1.6, shadow: false });
+  const jet = moving(mesh(new THREE.ConeGeometry(0.5, 2.4, 10), mat(COLORS.white, { transparent: true, opacity: 0.75 }), { y: 1.6, shadow: false }));
   scene.add(jet);
   return jet;
 }
@@ -556,6 +630,7 @@ export async function initPark3d(root, { onSelect, theme = 'night' } = {}) {
   const jet = buildGround(world);
   buildTrees(world);
   const bulbMaterial = buildLamps(world);
+  mergeStatic(world);
 
   // Attractions + zones cliquables (un cylindre invisible facilite la visée).
   const hitMaterial = new THREE.MeshBasicMaterial({ visible: false });
@@ -570,6 +645,7 @@ export async function initPark3d(root, { onSelect, theme = 'night' } = {}) {
     const animate = zone.build(ride);
     const box = new THREE.Box3().setFromObject(ride);
     const height = Math.max(4, box.max.y);
+    mergeStatic(ride);
     const hit = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, height, 12), hitMaterial);
     hit.position.y = height / 2;
     hit.userData.zone = zone.id;
@@ -680,6 +756,7 @@ export async function initPark3d(root, { onSelect, theme = 'night' } = {}) {
   const pointer = new THREE.Vector2();
   let hovered = null;
   let dragging = null;
+  let pendingPick = null;
 
   const setHovered = (id) => {
     if (hovered === id) {
@@ -766,14 +843,16 @@ export async function initPark3d(root, { onSelect, theme = 'night' } = {}) {
       requestRender();
       return;
     }
+    // La souris envoie bien plus d'événements qu'il n'y a d'images : la détection attend la prochaine.
     if (event.pointerType === 'mouse') {
-      setHovered(pick(event));
+      pendingPick = { clientX: event.clientX, clientY: event.clientY };
     }
     requestRender();
   });
   canvas.addEventListener('pointerleave', () => {
     view.pointerX = 0;
     view.pointerY = 0;
+    pendingPick = null;
     setHovered(null);
   });
   canvas.addEventListener('pointerdown', (event) => {
@@ -872,6 +951,11 @@ export async function initPark3d(root, { onSelect, theme = 'night' } = {}) {
       return;
     }
     lastFrame = now;
+    if (pendingPick) {
+      const point = pendingPick;
+      pendingPick = null;
+      setHovered(pick(point));
+    }
     const dt = Math.min(clock.getDelta(), 0.05);
     stepIntro(now);
     if (!reduced) {
@@ -921,7 +1005,8 @@ export async function initPark3d(root, { onSelect, theme = 'night' } = {}) {
     // Zoom terminé sur une attraction : le parc s'arrête derrière le panneau
     // (moins de calcul, défilement du panneau plus fluide). Il repart au retour.
     const parked = focus.goal === 1 && focus.amount === 1 && !dragging;
-    if (visible && ((!reduced && !parked) || settling || !opened)) {
+    // `setHovered` a pu déjà demander l'image suivante : jamais deux à la fois.
+    if (!frame && visible && ((!reduced && !parked) || settling || !opened)) {
       frame = requestAnimationFrame(renderFrame);
     }
   }

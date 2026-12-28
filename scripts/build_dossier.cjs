@@ -423,7 +423,8 @@ function loadData(VIDEO_FORMATS) {
 }
 
 (async () => {
-  const { translations, LANGUAGES } = await import(pathToFileURL(path.join(ROOT, 'assets/js/i18n.js')).href);
+  const { LANGUAGES } = await import(pathToFileURL(path.join(ROOT, 'assets/js/i18n.js')).href);
+  const { translations } = await import(pathToFileURL(path.join(ROOT, 'assets/js/translations.js')).href);
   const { VIDEO_FORMATS } = await import(pathToFileURL(path.join(ROOT, 'assets/js/i18n-offer.js')).href);
   const wanted = process.argv.slice(2);
   const langs = Object.keys(LANGUAGES).filter((lang) => !wanted.length || wanted.includes(lang));

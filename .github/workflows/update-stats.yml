@@ -47,12 +47,16 @@ jobs:
           print(f"{len(videos)} vidéos, comptes : {data.get('channels')}")
           PY
 
+      # Petit résumé lu par l'accueil (abonnés, vues par parc), tiré du fichier complet.
+      - name: Build stats summary
+        run: node scripts/build_summary.mjs
+
       - name: Commit and push if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add stats/stats_compact.json thumbs
+          git add stats/stats_compact.json stats/stats_summary.json thumbs
           if git diff --cached --quiet; then
             echo "No stats changes to commit"
             exit 0
