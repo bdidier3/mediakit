@@ -1,7 +1,7 @@
-import { currentLanguage, formatCompact, onLanguageChange, t, translateDom } from './i18n.js';
+import { currentLanguage, detectLanguage, formatCompact, loadLanguage, onLanguageChange, t, translateDom } from './i18n.js';
 import { VIDEO_FORMATS } from './i18n-offer.js';
 import { FILMED_LOGOS, PARKS, PARTNER_LOGOS } from './parks.js';
-import { loadStats, loadVideos, sumStats, videosForPark } from './stats.js';
+import { loadSummary } from './stats.js';
 import { renderFlap, revealOnView } from './effects.js';
 import { initGame } from './game.js';
 import { currentTheme, initThemeToggle, onThemeChange } from './theme.js';
@@ -10,6 +10,13 @@ import { ICONS, escapeHtml, initPage, prefersReducedMotion } from './ui.js';
 // Le plan 3D est la première chose vue : son module part avant tout le reste.
 // Le plan 2D ne sert plus que de secours si le navigateur n'a pas du tout WebGL.
 const park3dModule = import('./park3d.js');
+park3dModule.catch(() => {}); // L'échec est traité par initParkMap.
+
+// Les textes de la langue du visiteur (déjà demandés par le <head>) précèdent tout affichage.
+await loadLanguage(detectLanguage()).catch((error) => console.error('Langue indisponible :', error));
+
+let summaryPromise = null;
+const summary = () => (summaryPromise ??= loadSummary(PARKS, VIDEO_FORMATS));
 
 const viewsByPark = new Map();
 
@@ -61,7 +68,10 @@ function renderReel() {
       return `
         <li><a class="ticket" href="#videos/${encodeURIComponent(park.key)}" style="--r:${tilt(index, 2)}deg">
           <div class="ticket-photo">
-            <img src="${escapeHtml(park.card)}" alt="" loading="lazy" decoding="async">
+            <picture>
+              <source srcset="${escapeHtml(park.card.replace(/\.webp$/, '.avif'))}" type="image/avif">
+              <img src="${escapeHtml(park.card)}" alt="" loading="lazy" decoding="async">
+            </picture>
             <span class="ticket-no">${escapeHtml(t('park.ticket'))} ${number}</span>
           </div>
           <div class="ticket-stub">
@@ -115,9 +125,9 @@ function initReelControls() {
 
 async function loadParkViews() {
   try {
-    const videos = await loadVideos();
-    PARKS.forEach((park) => viewsByPark.set(park.key, sumStats(videosForPark(videos, park)).views));
-    showOfferTotals(videos);
+    const { parks, total, formats } = await summary();
+    PARKS.forEach((park) => viewsByPark.set(park.key, parks[park.key] ?? 0));
+    showOfferTotals(total, formats);
   } catch (error) {
     console.error('Stats indisponibles :', error);
     PARKS.forEach((park) => viewsByPark.set(park.key, 0));
@@ -160,17 +170,11 @@ function updateDossierLinks() {
   });
 }
 
-function showOfferTotals(videos) {
-  const total = videos.reduce((sum, video) => sum + video.views, 0);
+function showOfferTotals(total, formats) {
   if (total) {
     document.querySelectorAll('[data-offer-total]').forEach((node) => { node.textContent = formatCompact(total); });
   }
-  VIDEO_FORMATS.forEach(({ id }) => {
-    const video = videos.find((item) => item.platform === 'tiktok' && item.id === id);
-    if (video) {
-      formatViews.set(id, video.views);
-    }
-  });
+  Object.entries(formats).forEach(([id, views]) => formatViews.set(id, views));
   renderFormats();
 }
 
@@ -197,7 +201,7 @@ function initBoards() {
 async function loadLiveCounters() {
   let channels;
   try {
-    ({ channels } = await loadStats());
+    ({ channels } = await summary());
   } catch {
     return;
   }
@@ -322,10 +326,38 @@ document.querySelector('.site-header')?.classList.add('over-hero');
 const game = initGame(() => park);
 initThemeToggle();
 
-// Le fichier de stats (plusieurs centaines de Ko) attend que le parc soit ouvert,
+// Le résumé des stats attend que le parc soit ouvert,
 // pour ne pas ralentir son chargement sur mobile.
-initParkMap().finally(() => {
+const parkOpened = initParkMap().finally(() => {
   loadParkViews();
   loadLiveCounters();
 });
 
+/* ---------- Mémoire du site : visites suivantes sans rien retélécharger (sw.js) ---------- */
+
+// Actif seulement sur le vrai site : en local, une copie gardée gênerait les modifications.
+async function initOffline() {
+  let test = false;
+  try {
+    test = localStorage.getItem('swTest') === '1';
+  } catch {
+    // Stockage indisponible : réglage par défaut.
+  }
+  if (!('serviceWorker' in navigator) || (window.location.protocol !== 'https:' && !test)) {
+    return;
+  }
+  const firstVisit = !navigator.serviceWorker.controller;
+  const registration = await navigator.serviceWorker.register('sw.js');
+  if (firstVisit) {
+    const { active } = await navigator.serviceWorker.ready;
+    const urls = performance.getEntriesByType('resource').map(({ name }) => name);
+    active.postMessage({ type: 'keep', urls: [window.location.origin + window.location.pathname, ...new Set(urls)] });
+  } else {
+    // Sans cette demande, le navigateur peut tarder à voir une nouvelle version.
+    await registration.update();
+  }
+}
+
+parkOpened.then(() => setTimeout(() => {
+  initOffline().catch((error) => console.warn('Mémoire du site indisponible :', error));
+}, 3000));
