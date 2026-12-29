@@ -31,7 +31,7 @@ export const translations = {
     aboutme: {
       kicker: 'À propos de moi',
       title: "Créateur de contenu parcs d'attractions",
-      p1: "Je m'appelle <strong>Baptiste DIDIER</strong>, j'ai 19 ans. Je fais actuellement des études en informatique à Belfort, et je consacre mon temps libre à la création de contenu spécialisé dans les <strong>parcs d'attractions</strong>. Je publie des vidéos courtes chaque jour, dynamiques et engageantes, avec un angle éditorial orienté conseils pratiques et souvenirs de visite.",
+      p1: "Je m'appelle <strong>Baptiste DIDIER</strong>, j'ai 20 ans. Je fais actuellement des études en informatique à Belfort, et je consacre mon temps libre à la création de contenu spécialisé dans les <strong>parcs d'attractions</strong>. Je publie des vidéos courtes chaque jour, dynamiques et engageantes, avec un angle éditorial orienté conseils pratiques et souvenirs de visite.",
       p2: "Ma communauté la plus forte est sur <strong>TikTok</strong>, avec un contenu d'abord centré sur <strong>Europa-Park</strong> puis élargi à de grandes destinations européennes. J'ai déjà réalisé des contenus dans plusieurs parcs majeurs, avec une audience réactive et fidèle.",
       p3: "Mon objectif est simple : produire des contenus <strong>modernes, authentiques et performants</strong>, en suivant les tendances du moment, afin de valoriser votre parc auprès d'un public français passionné.",
       photoAlt: "Baptiste dans un parc d'attractions"
@@ -412,7 +412,7 @@ export const translations = {
     "aboutme": {
       "kicker": "O mnie",
       "title": "Twórca treści o parkach rozrywki",
-      "p1": "Nazywam się <strong>Baptiste DIDIER</strong> i mam 19 lat. Studiuję informatykę w Belfort, a wolny czas poświęcam na tworzenie treści o <strong>parkach rozrywki</strong>. Codziennie publikuję krótkie, dynamiczne i angażujące filmy, skupione na praktycznych poradach i wspomnieniach z wizyt.",
+      "p1": "Nazywam się <strong>Baptiste DIDIER</strong> i mam 20 lat. Studiuję informatykę w Belfort, a wolny czas poświęcam na tworzenie treści o <strong>parkach rozrywki</strong>. Codziennie publikuję krótkie, dynamiczne i angażujące filmy, skupione na praktycznych poradach i wspomnieniach z wizyt.",
       "p2": "Moja najsilniejsza społeczność jest na <strong>TikToku</strong> – na początku skupiałem się na <strong>Europa-Park</strong>, a potem rozszerzyłem treści na duże europejskie kierunki. Tworzyłem już materiały w wielu dużych parkach, z reagującą i wierną publicznością.",
       "p3": "Mój cel jest prosty: tworzyć <strong>nowoczesne, autentyczne i skuteczne</strong> treści, zgodne z aktualnymi trendami, aby promować Twój park wśród pasjonatów z Francji.",
       "photoAlt": "Baptiste w parku rozrywki"
@@ -586,7 +586,7 @@ export const translations = {
     "aboutme": {
       "kicker": "Chi sono",
       "title": "Creatore di contenuti sui parchi divertimento",
-      "p1": "Mi chiamo <strong>Baptiste DIDIER</strong> e ho 19 anni. Studio informatica a Belfort e dedico il mio tempo libero alla creazione di contenuti sui <strong>parchi divertimento</strong>. Pubblico ogni giorno video brevi, dinamici e coinvolgenti, con un taglio editoriale fatto di consigli pratici e ricordi di visita.",
+      "p1": "Mi chiamo <strong>Baptiste DIDIER</strong> e ho 20 anni. Studio informatica a Belfort e dedico il mio tempo libero alla creazione di contenuti sui <strong>parchi divertimento</strong>. Pubblico ogni giorno video brevi, dinamici e coinvolgenti, con un taglio editoriale fatto di consigli pratici e ricordi di visita.",
       "p2": "La mia community più forte è su <strong>TikTok</strong>, con contenuti inizialmente dedicati a <strong>Europa-Park</strong> e poi estesi alle grandi destinazioni europee. Ho già realizzato contenuti in diversi parchi importanti, con un pubblico reattivo e fedele.",
       "p3": "Il mio obiettivo è semplice: produrre contenuti <strong>moderni, autentici ed efficaci</strong>, seguendo le tendenze del momento, per valorizzare il tuo parco presso un pubblico francese appassionato.",
       "photoAlt": "Baptiste in un parco divertimenti"
@@ -760,7 +760,7 @@ export const translations = {
     "aboutme": {
       "kicker": "Om mig",
       "title": "Innehållsskapare om nöjesparker",
-      "p1": "Jag heter <strong>Baptiste DIDIER</strong> och är 19 år. Jag studerar datavetenskap i Belfort och ägnar min fritid åt att skapa innehåll om <strong>nöjesparker</strong>. Jag publicerar korta, dynamiska och engagerande videor varje dag, med fokus på praktiska tips och minnen från besök.",
+      "p1": "Jag heter <strong>Baptiste DIDIER</strong> och är 20 år. Jag studerar datavetenskap i Belfort och ägnar min fritid åt att skapa innehåll om <strong>nöjesparker</strong>. Jag publicerar korta, dynamiska och engagerande videor varje dag, med fokus på praktiska tips och minnen från besök.",
       "p2": "Min starkaste community finns på <strong>TikTok</strong>, med innehåll som först handlade om <strong>Europa-Park</strong> och sedan breddades till stora europeiska resmål. Jag har redan skapat innehåll i flera stora parker, med en engagerad och trogen publik.",
       "p3": "Mitt mål är enkelt: skapa <strong>moderna, äkta och effektiva</strong> videor som följer dagens trender, för att lyfta fram din park för en passionerad fransk publik.",
       "photoAlt": "Baptiste i en nöjespark"
@@ -934,7 +934,7 @@ export const translations = {
     "aboutme": {
       "kicker": "من أنا",
       "title": "صانع محتوى عن مدن الملاهي",
-      "p1": "اسمي <strong>باتيست ديدييه</strong> وعمري 19 عامًا. أدرس علوم الحاسوب في بلفور، وأخصص وقت فراغي لصناعة محتوى عن <strong>مدن الملاهي</strong>. أنشر كل يوم فيديوهات قصيرة وحيوية وجذابة، بأسلوب يركز على النصائح العملية وذكريات الزيارات.",
+      "p1": "اسمي <strong>باتيست ديدييه</strong> وعمري 20 عامًا. أدرس علوم الحاسوب في بلفور، وأخصص وقت فراغي لصناعة محتوى عن <strong>مدن الملاهي</strong>. أنشر كل يوم فيديوهات قصيرة وحيوية وجذابة، بأسلوب يركز على النصائح العملية وذكريات الزيارات.",
       "p2": "أقوى مجتمع لدي على <strong>تيك توك</strong>، حيث بدأ المحتوى بالتركيز على <strong>يوروبا بارك</strong> ثم توسع إلى وجهات أوروبية كبرى. صنعت بالفعل محتوى في عدة منتزهات كبيرة مع جمهور متفاعل ووفي.",
       "p3": "هدفي بسيط: إنتاج محتوى <strong>عصري وأصيل وفعّال</strong> يواكب الاتجاهات الحالية، لإبراز منتزهك أمام جمهور فرنسي شغوف.",
       "photoAlt": "باتيست في مدينة ملاهٍ"
@@ -1108,7 +1108,7 @@ export const translations = {
     "aboutme": {
       "kicker": "关于我",
       "title": "主题乐园内容创作者",
-      "p1": "我叫 <strong>Baptiste DIDIER</strong>，今年 19 岁。我目前在贝尔福学习计算机，业余时间专注于创作<strong>主题乐园</strong>内容。我每天发布节奏明快、富有吸引力的短视频，内容侧重实用建议和游玩回忆。",
+      "p1": "我叫 <strong>Baptiste DIDIER</strong>，今年 20 岁。我目前在贝尔福学习计算机，业余时间专注于创作<strong>主题乐园</strong>内容。我每天发布节奏明快、富有吸引力的短视频，内容侧重实用建议和游玩回忆。",
       "p2": "我最强大的社区在 <strong>TikTok</strong>，内容最初聚焦于 <strong>Europa-Park</strong>，随后扩展到欧洲各大目的地。我已经在多个大型乐园拍摄过内容，观众反响热烈且忠实。",
       "p3": "我的目标很简单：紧跟当下潮流，制作<strong>现代、真实、高效</strong>的内容，向热情的法国观众展示你的乐园。",
       "photoAlt": "Baptiste 在主题乐园"
@@ -1282,7 +1282,7 @@ export const translations = {
     "aboutme": {
       "kicker": "プロフィール",
       "title": "テーマパーク専門のコンテンツクリエイター",
-      "p1": "<strong>Baptiste DIDIER</strong> です。19 歳で、ベルフォールで情報工学を学びながら、空き時間に<strong>テーマパーク</strong>専門のコンテンツを制作しています。実用的なアドバイスや来園の思い出を軸に、テンポがよく引き込まれるショート動画を毎日投稿しています。",
+      "p1": "<strong>Baptiste DIDIER</strong> です。20 歳で、ベルフォールで情報工学を学びながら、空き時間に<strong>テーマパーク</strong>専門のコンテンツを制作しています。実用的なアドバイスや来園の思い出を軸に、テンポがよく引き込まれるショート動画を毎日投稿しています。",
       "p2": "最も大きなコミュニティは <strong>TikTok</strong> にあり、最初は <strong>Europa-Park</strong> を中心に、その後ヨーロッパの主要な行き先へと広げてきました。すでに複数の大型パークで撮影しており、反応がよく熱心な視聴者に支えられています。",
       "p3": "目標はシンプルです。今のトレンドに合わせた<strong>モダンで本物の、成果につながる</strong>コンテンツで、熱心なフランスの視聴者にあなたのパークの魅力を届けることです。",
       "photoAlt": "テーマパークにいる Baptiste"

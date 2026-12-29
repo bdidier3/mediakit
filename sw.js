@@ -7,7 +7,7 @@
 // - polices et images : la copie tout de suite, rafraîchie en arrière-plan ;
 // - vidéos, PDF, vignettes et autres sites : on n'y touche pas.
 
-const VERSION = '65ffad70';
+const VERSION = 'd15fa56f';
 const BUILD_CACHE = `mediakit-build-${VERSION}`;
 const PAGES_CACHE = 'mediakit-pages';
 const MEDIA_CACHE = 'mediakit-media';
